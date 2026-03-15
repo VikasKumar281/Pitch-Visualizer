@@ -1,159 +1,277 @@
 # 🖼 Pitch Visualizer
 
-> **Paste a narrative text → get a multi-panel visual storyboard, powered by AI.**
+**Pitch Visualizer** is a small AI-powered web tool that converts plain narrative text into a **visual storyboard**.
+
+Instead of reading a block of text, the application breaks the narrative into scenes and generates an image for each scene using AI. The result is a multi-panel storyboard that visually represents the story, product pitch, or idea.
+
+This makes it useful for:
+
+* Startup pitch explanations
+* Product storytelling
+* Marketing narratives
+* Educational demonstrations
 
 ---
 
-## Overview
+# 🚀 What the App Does
 
-The Pitch Visualizer deconstructs any narrative text into a sequence of visual scenes:
+The application takes a piece of narrative text and processes it through several stages:
 
-1. **Narrative Segmentation** — NLTK tokenises the text into logical scenes (3–8 panels)
-2. **LLM Prompt Engineering** — GPT-4o-mini transforms each plain sentence into a rich, visually descriptive image prompt (falls back to a rule-based enhancer if no API key)
-3. **Image Generation** — DALL-E 3 (or Stability AI) generates a unique image per panel (falls back to colourful SVG placeholders)
-4. **Dynamic Storyboard** — panels appear one by one in the web UI; a printable full-page storyboard is also available
+1. **Narrative Segmentation**
+   The input text is divided into logical sentences using NLTK. Each sentence becomes a potential scene.
 
----
+2. **Prompt Engineering**
+   Each sentence is transformed into a rich visual description using an LLM (GPT-4o-mini).
+   If no API key is provided, a rule-based system generates a deterministic prompt.
 
-## Features
+3. **Image Generation**
+   Images are generated for each prompt using one of the following:
 
-| Feature | Status |
-|---------|--------|
-| Narrative segmentation | ✅ NLTK + regex fallback |
-| Intelligent prompt engineering | ✅ GPT-4o-mini LLM (Bonus) |
-| Image generation | ✅ DALL-E 3 / Stability AI |
-| No-key fallback | ✅ SVG gradient placeholders |
-| User-selectable visual styles | ✅ Bonus (6 styles) |
-| Dynamic panel-by-panel UI | ✅ Bonus |
-| Printable full storyboard page | ✅ |
+   * OpenAI DALL-E 3
+   * Stability AI (Stable Diffusion)
+   * SVG placeholder images (fallback if no API keys are configured)
 
-### Style Presets
-
-| Style | Description |
-|-------|-------------|
-| `cinematic` | Dramatic lighting, shallow DOF, 8K |
-| `digital_art` | Vibrant concept art, Artstation quality |
-| `watercolor` | Soft pastel watercolour illustration |
-| `photorealistic` | Professional photography, natural lighting |
-| `comic` | Graphic novel, bold outlines, flat colours |
-| `minimalist` | Clean flat design, white background |
+4. **Storyboard Rendering**
+   The scenes appear as visual panels in a responsive web interface.
+   A printable storyboard view is also available.
 
 ---
 
-## Tech Stack
+# ✨ Key Features
 
-| Layer | Library |
-|-------|---------|
-| Web framework | Flask |
-| Text segmentation | NLTK `sent_tokenize` |
-| Prompt engineering | OpenAI GPT-4o-mini |
-| Image generation (primary) | OpenAI DALL-E 3 |
-| Image generation (alt) | Stability AI v1.6 |
-| Templating | Jinja2 (built into Flask) |
-
----
-
-## Setup & Run
-
-```bash
-# 1. Unzip / clone the project
-cd pitch_visualizer
-
-# 2. Create and activate a virtual environment
-python -m venv venv
-source venv/bin/activate        # Windows: venv\Scripts\activate
-
-# 3. Install dependencies
-pip install -r requirements.txt
-
-# 4. Configure API keys (optional but recommended)
-cp .env.example .env
-# Edit .env and paste your OPENAI_API_KEY
-# The app runs without any key — images will be colourful SVG placeholders
-
-# 5. Run
-python app.py
-```
-
-Open **http://127.0.0.1:5001** in your browser.
+| Feature                | Description                                     |
+| ---------------------- | ----------------------------------------------- |
+| Narrative segmentation | Splits input text into 3-8 visual scenes        |
+| AI prompt engineering  | GPT-4o-mini converts text into detailed prompts |
+| Image generation       | DALL-E 3 or Stability AI                        |
+| API-free fallback      | Generates gradient SVG placeholder images       |
+| Multiple visual styles | Cinematic, digital art, watercolor, etc         |
+| Dynamic storyboard UI  | Panels appear progressively                     |
+| Printable storyboard   | Clean page for presentations                    |
 
 ---
 
-## API Endpoint
+# 🎨 Visual Styles
 
-### `POST /generate`
+The user can select different visual styles for generated images.
 
-**Request**
-
-```json
-{
-  "text":  "Sarah was struggling with spreadsheets. She found our platform...",
-  "style": "cinematic"
-}
-```
-
-**Response**
-
-```json
-{
-  "success": true,
-  "style":   "cinematic",
-  "count":   4,
-  "scenes": [
-    {
-      "index":      1,
-      "text":       "Sarah was struggling with spreadsheets.",
-      "word_count": 6,
-      "prompt":     "A frustrated professional at a cluttered desk surrounded by stacked spreadsheets and sticky notes, dramatic overhead lighting, cinematic photography, 8K ultra-detailed",
-      "image_file": "scene_a1b2c3.png",
-      "image_url":  "/static/images/scene_a1b2c3.png"
-    },
-    ...
-  ]
-}
-```
-
-### `GET /storyboard?data=<json>&style=<style>`
-
-Renders a clean, printable HTML storyboard page.
+| Style          | Description                                 |
+| -------------- | ------------------------------------------- |
+| cinematic      | Dramatic lighting and cinematic composition |
+| digital_art    | Vibrant concept art style                   |
+| watercolor     | Soft watercolor illustration                |
+| photorealistic | Realistic photography style                 |
+| comic          | Graphic novel style                         |
+| minimalist     | Clean flat design                           |
 
 ---
 
-## Design Choices
+# 🧠 Architecture Overview
 
-### Narrative Segmentation
+The system is designed as a lightweight pipeline:
 
-NLTK's `sent_tokenize` handles edge cases like abbreviations (`Dr.`, `U.S.`) that naive punctuation splitting misses. If the text produces fewer than 3 sentences, the longest sentence is split on commas/semicolons until we reach the minimum. If it produces more than 8, sentences are merged in groups.
+User Input
+→ Narrative Segmentation
+→ Prompt Engineering
+→ Image Generation
+→ Storyboard Rendering
 
-### Prompt Engineering Strategy
-
-Each sentence is sent to GPT-4o-mini with a system prompt instructing it to:
-- Describe characters, setting, mood, lighting, and composition
-- Append style keywords from the user-chosen style preset
-- Stay under 120 words for cost and compatibility
-
-The **rule-based fallback** applies emotion-keyword heuristics and appends the style suffix deterministically — no API call needed.
-
-### Visual Consistency
-
-To keep a consistent look across panels, every generated prompt ends with the same **style suffix** string. This anchors all DALL-E calls to the same aesthetic vocabulary (e.g., `cinematic photography, dramatic lighting, shallow depth of field, 8K, ultra-detailed`).
+Each step is implemented as a separate module for clarity and maintainability.
 
 ---
 
-## Project Structure
+# 🧩 Project Structure
 
 ```
 pitch_visualizer/
-├── app.py                 # Flask routes
-├── segmenter.py           # NLTK narrative segmentation
-├── prompt_engineer.py     # LLM / rule-based prompt refinement
-├── image_generator.py     # DALL-E 3 / Stability AI / SVG fallback
-├── templates/
-│   ├── index.html         # Main web UI
-│   └── storyboard.html    # Printable storyboard page
-├── static/
-│   └── images/            # Generated images (auto-created)
-├── .env.example           # API key template
-├── requirements.txt
-└── README.md
+
+app.py
+segmenter.py
+prompt_engineer.py
+image_generator.py
+
+templates/
+    index.html
+    storyboard.html
+
+static/
+    images/
+
+.env.example
+requirements.txt
+README.md
 ```
+
+### File Descriptions
+
+**app.py**
+Main Flask application. Handles routes, API requests, and page rendering.
+
+**segmenter.py**
+Splits narrative text into scenes using NLTK sentence tokenization.
+
+**prompt_engineer.py**
+Transforms each scene into a detailed visual prompt using an LLM or a rule-based fallback.
+
+**image_generator.py**
+Generates images using DALL-E, Stability AI, or SVG placeholders.
+
+**templates/**
+Contains the HTML templates used by Flask.
+
+---
+
+# ⚙️ Installation
+
+Clone the repository or download the project.
+
+```
+git clone https://github.com/VikasKumar281/Pitch-Visualizer.git
+cd Pitch-Visualizer
+```
+
+Create a virtual environment.
+
+```
+python -m venv venv
+```
+
+Activate the environment.
+
+Windows
+
+```
+venv\Scripts\activate
+```
+
+Mac / Linux
+
+```
+source venv/bin/activate
+```
+
+Install dependencies.
+
+```
+pip install -r requirements.txt
+```
+
+---
+
+# 🔑 Environment Variables
+
+Create a `.env` file based on `.env.example`.
+
+```
+OPENAI_API_KEY=your_openai_key
+STABILITY_API_KEY=your_stability_key
+```
+
+Both keys are optional.
+
+If no API key is provided the app will generate placeholder images.
+
+---
+
+# ▶️ Running the Application
+
+Start the Flask server.
+
+```
+python app.py
+```
+
+Open your browser:
+
+```
+http://127.0.0.1:5001
+```
+
+Paste any narrative text and generate a storyboard.
+
+---
+
+# 🔌 API Endpoint
+
+### POST /generate
+
+Request
+
+```
+{
+"text":"Sarah struggled with spreadsheets until she discovered our platform",
+"style":"cinematic"
+}
+```
+
+Response
+
+```
+{
+"success": true,
+"style": "cinematic",
+"count": 3,
+"scenes": [
+{
+"index":1,
+"text":"Sarah struggled with spreadsheets",
+"prompt":"A stressed professional sitting at a desk covered with spreadsheets...",
+"image_url":"/static/images/scene_xxx.png"
+}
+]
+}
+```
+
+---
+
+# 📄 Printable Storyboard
+
+You can open a printable storyboard page using:
+
+```
+/storyboard?data=<json>&style=<style>
+```
+
+This view is useful for presentations and exporting.
+
+---
+
+# 💡 Design Decisions
+
+**Sentence Tokenization**
+NLTK is used because it handles abbreviations and punctuation more accurately than simple splitting.
+
+**Prompt Consistency**
+All prompts end with a consistent style suffix so the generated images maintain visual coherence.
+
+**Fallback System**
+The project works even without external APIs by generating SVG placeholder panels.
+
+---
+
+# 📈 Possible Improvements
+
+Future enhancements could include:
+
+* Video storyboard generation
+* PDF export
+* Shareable storyboard links
+* Scene editing
+* Prompt customization
+
+---
+
+# 👨‍💻 Author
+
+Vikas Kumar
+B.Tech – Mechatronics Engineering
+Indian Institute of Information Technology Bhagalpur
+
+GitHub
+https://github.com/VikasKumar281
+
+---
+
+# ⭐ If you found this project interesting
+
+Give the repository a star on GitHub.
