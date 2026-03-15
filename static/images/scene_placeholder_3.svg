@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%" gradientTransform="rotate(81,0.5,0.5)">
+      <stop offset="0%"   stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#g)"/>
+  <circle cx="256" cy="200" r="80" fill="white" opacity="0.12"/>
+  <text x="256" y="215" text-anchor="middle" font-family="Arial,sans-serif"
+        font-size="72" fill="white" opacity="0.25">🖼</text>
+  <rect x="40" y="240" width="432" height="200" rx="12" fill="black" opacity="0.3"/>
+  <text x="256" y="260" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="white" opacity="0.85">Then came the breakthrough:</text><text x="256" y="286" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="white" opacity="0.85">a single tweet from a</text><text x="256" y="312" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="white" opacity="0.85">respected educator sent ten</text><text x="256" y="338" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="white" opacity="0.85">th</text>
+  <text x="256" y="490" text-anchor="middle" font-family="Arial,sans-serif"
+        font-size="11" fill="white" opacity="0.5">
+    [Placeholder — set API key to generate real images]
+  </text>
+</svg>
