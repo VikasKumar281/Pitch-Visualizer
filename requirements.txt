@@ -1,7 +1,6 @@
 flask>=2.3.0
+gunicorn>=21.2.0
 nltk>=3.8.1
 openai>=1.14.0
 requests>=2.31.0
 python-dotenv>=1.0.0
-# Optional but recommended for Stability AI
-# requests is already included above
